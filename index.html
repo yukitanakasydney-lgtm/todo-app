@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo App</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="light">
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect width="28" height="28" rx="8" fill="var(--accent)"/>
+            <path d="M8 14l4 4 8-8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Todo</span>
+        </div>
+        <button class="theme-toggle" id="themeToggle" title="テーマ切替">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-filter="all">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          すべて
+          <span class="nav-count" id="countAll">0</span>
+        </button>
+        <button class="nav-item" data-filter="today">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          今日
+          <span class="nav-count" id="countToday">0</span>
+        </button>
+        <button class="nav-item" data-filter="upcoming">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
+          </svg>
+          予定
+          <span class="nav-count" id="countUpcoming">0</span>
+        </button>
+        <button class="nav-item" data-filter="completed">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          完了
+          <span class="nav-count" id="countCompleted">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="section-title">
+          カテゴリ
+          <button class="add-category-btn" id="addCategoryBtn" title="カテゴリ追加">+</button>
+        </div>
+        <div class="category-list" id="categoryList"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="section-title">優先度</div>
+        <button class="nav-item" data-filter="priority-high">
+          <span class="priority-dot high"></span>高
+          <span class="nav-count" id="countHigh">0</span>
+        </button>
+        <button class="nav-item" data-filter="priority-medium">
+          <span class="priority-dot medium"></span>中
+          <span class="nav-count" id="countMedium">0</span>
+        </button>
+        <button class="nav-item" data-filter="priority-low">
+          <span class="priority-dot low"></span>低
+          <span class="nav-count" id="countLow">0</span>
+        </button>
+      </div>
+
+      <div class="stats-card">
+        <div class="stats-title">進捗</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="stats-text" id="statsText">0 / 0 完了</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <header class="main-header">
+        <div class="header-left">
+          <h1 class="page-title" id="pageTitle">すべてのタスク</h1>
+          <span class="task-count-badge" id="taskCountBadge">0件</span>
+        </div>
+        <div class="header-right">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" placeholder="タスクを検索..." id="searchInput">
+          </div>
+          <div class="sort-select-wrap">
+            <select id="sortSelect">
+              <option value="created">作成日</option>
+              <option value="due">期限</option>
+              <option value="priority">優先度</option>
+              <option value="alpha">名前順</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <!-- Add Task Form -->
+      <div class="add-task-card" id="addTaskCard">
+        <div class="add-task-main">
+          <div class="add-task-checkbox-placeholder">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </div>
+          <input type="text" class="add-task-input" id="addTaskInput" placeholder="新しいタスクを追加... (Enterで確定)">
+        </div>
+        <div class="add-task-meta" id="addTaskMeta">
+          <select class="meta-select" id="newTaskPriority">
+            <option value="medium">優先度: 中</option>
+            <option value="high">優先度: 高</option>
+            <option value="low">優先度: 低</option>
+          </select>
+          <select class="meta-select" id="newTaskCategory">
+            <option value="">カテゴリなし</option>
+          </select>
+          <input type="date" class="meta-date" id="newTaskDue">
+          <button class="btn-add" id="addTaskBtn">追加</button>
+        </div>
+      </div>
+
+      <!-- Task List -->
+      <div class="task-list" id="taskList">
+        <div class="empty-state" id="emptyState">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <rect x="12" y="8" width="40" height="48" rx="6" fill="var(--surface-2)"/>
+            <rect x="20" y="20" width="24" height="3" rx="1.5" fill="var(--text-muted)"/>
+            <rect x="20" y="28" width="18" height="3" rx="1.5" fill="var(--text-muted)"/>
+            <rect x="20" y="36" width="21" height="3" rx="1.5" fill="var(--text-muted)"/>
+          </svg>
+          <p>タスクがありません</p>
+          <span>上のフォームから新しいタスクを追加してください</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="editModal">
+      <div class="modal-header">
+        <h2>タスクを編集</h2>
+        <button class="modal-close" id="modalClose">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>タスク名</label>
+          <input type="text" class="form-input" id="editTitle">
+        </div>
+        <div class="form-group">
+          <label>メモ</label>
+          <textarea class="form-textarea" id="editNote" placeholder="メモを追加..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>優先度</label>
+            <select class="form-select" id="editPriority">
+              <option value="high">高</option>
+              <option value="medium">中</option>
+              <option value="low">低</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>カテゴリ</label>
+            <select class="form-select" id="editCategory">
+              <option value="">なし</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>期限</label>
+            <input type="date" class="form-input" id="editDue">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>サブタスク</label>
+          <div class="subtask-list" id="subtaskList"></div>
+          <div class="subtask-add">
+            <input type="text" class="form-input" id="subtaskInput" placeholder="サブタスクを追加...">
+            <button class="btn-secondary" id="addSubtaskBtn">追加</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-danger" id="deleteTaskBtn">削除</button>
+        <div class="modal-footer-right">
+          <button class="btn-secondary" id="cancelEditBtn">キャンセル</button>
+          <button class="btn-primary" id="saveEditBtn">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-overlay" id="categoryModalOverlay">
+    <div class="modal modal-sm" id="categoryModal">
+      <div class="modal-header">
+        <h2>カテゴリを追加</h2>
+        <button class="modal-close" id="categoryModalClose">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>カテゴリ名</label>
+          <input type="text" class="form-input" id="categoryName" placeholder="例: 仕事、プライベート">
+        </div>
+        <div class="form-group">
+          <label>カラー</label>
+          <div class="color-picker" id="colorPicker">
+            <button class="color-btn active" data-color="#6366f1" style="background:#6366f1"></button>
+            <button class="color-btn" data-color="#ec4899" style="background:#ec4899"></button>
+            <button class="color-btn" data-color="#f59e0b" style="background:#f59e0b"></button>
+            <button class="color-btn" data-color="#10b981" style="background:#10b981"></button>
+            <button class="color-btn" data-color="#3b82f6" style="background:#3b82f6"></button>
+            <button class="color-btn" data-color="#ef4444" style="background:#ef4444"></button>
+            <button class="color-btn" data-color="#8b5cf6" style="background:#8b5cf6"></button>
+            <button class="color-btn" data-color="#14b8a6" style="background:#14b8a6"></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div></div>
+        <div class="modal-footer-right">
+          <button class="btn-secondary" id="cancelCategoryBtn">キャンセル</button>
+          <button class="btn-primary" id="saveCategoryBtn">追加</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
